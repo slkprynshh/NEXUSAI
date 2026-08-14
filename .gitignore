@@ -1,0 +1,53 @@
+# ==========================================
+# NEXUS AI Root - Git Ignore Specification
+# ==========================================
+
+# Python Virtual Environment
+.venv/
+venv/
+env/
+ENV/
+
+# Reflex Framework Generated Artifacts
+.web/
+.states/
+*.db
+rxconfig_local.py
+assets/external/
+
+# Python Compiled Files & Cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Node.js & Package Manager Files
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm/
+
+# Environment Variables & Secrets
+.env
+.env.local
+.env.*.local
+
+# System & Editor Files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Zip Archives & Backup Folders
+*.zip
+.tools/
+new bck/
+nexus_frontend2/
+
