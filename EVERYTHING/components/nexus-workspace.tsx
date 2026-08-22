@@ -6,7 +6,7 @@ import {
   CircleHelp, Clock3, Command, FileCheck2, Files, Gauge, GitBranch, Inbox, LayoutDashboard, LifeBuoy, ListChecks,
   LockKeyhole, Menu, MoreHorizontal, PanelLeft, Play, Plus, Search, Settings2, ShieldCheck, Sparkles, Tags, Users,
   Workflow, X, Zap, Sliders, ExternalLink, Shield, Cpu, RefreshCw, UserPlus, Database, Upload, FileText, DollarSign,
-  TrendingUp, CreditCard, LogOut, Lock, Code
+  TrendingUp, CreditCard, LogOut, Lock, Code, Download
 } from 'lucide-react'
 import { api } from '@/lib/api-client'
 import {
