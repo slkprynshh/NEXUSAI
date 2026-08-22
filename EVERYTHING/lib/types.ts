@@ -173,3 +173,26 @@ export interface EvalSummary {
   last_eval_at: string
   canaries: CanaryTestResult[]
 }
+
+export interface RoiSummary {
+  savings_inr_lakhs: number
+  savings_usd: number
+  hours_saved: number
+  cost_per_run_inr: number
+  efficiency_gain_pct: number
+  projected_q4_savings_inr_lakhs: number
+}
+
+export interface DpdpComplianceStatus {
+  act_version: string
+  region: string
+  sovereignty_status: string
+  consent_hash_valid: boolean
+  audit_logged: boolean
+}
+
+export interface BudgetOptimization {
+  units_wasted_pct: number
+  recommended_routing: string
+  potential_savings_inr: number
+}
