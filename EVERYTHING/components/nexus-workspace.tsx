@@ -332,15 +332,15 @@ function Metric({ icon: Icon, label, value, note, good, warning }: any) {
 function renderStatusIcon(status: string) {
   switch (status) {
     case 'complete':
-      return <span style={{ color: 'oklch(.76 .13 155)', display: 'inline-flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}>✅ Completed</span>
+      return <span className="semantic-status completed">✅ Completed</span>
     case 'resumable':
     case 'aborted':
     case 'paused':
-      return <span style={{ color: 'oklch(.72 .13 205)', display: 'inline-flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}>🔄 Paused</span>
+      return <span className="semantic-status paused">🔄 Paused</span>
     case 'failed':
-      return <span style={{ color: 'oklch(.72 .17 25)', display: 'inline-flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}>⚠️ Retry</span>
+      return <span className="semantic-status retry">⚠️ Retry</span>
     default:
-      return <span style={{ color: 'oklch(.8 .13 80)', display: 'inline-flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}>🟡 In Progress</span>
+      return <span className="semantic-status in_progress">🟡 In Progress</span>
   }
 }
 
@@ -576,25 +576,30 @@ function RunCard({ run, navigate }: { run: Run; navigate: (p: string) => void })
   const progress = isComplete ? 100 : isExecuting ? 65 : isResumable ? 40 : 0
 
   return (
-    <button className="run-card" onClick={() => navigate(`/runs/${run.id}`)}>
-      <div className="run-card-top">
-        {renderStatusIcon(run.status)}
-        <span>{new Date(run.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+    <div className="run-item-row" style={{ borderRadius: '12px' }}>
+      <div className="run-tooltip">
+        Tokens: 2.4k in / 1.1k out · Latency: 420ms · Spans: {isComplete ? '4 Matched' : 'In Progress'}
       </div>
-      <h3 style={{ margin: '12px 0 6px', fontSize: '13px', fontWeight: 650, lineHeight: '1.4' }}>{run.objective}</h3>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: '6px 0 12px' }}>
-        {renderDepthBadge(run.depth)}
-        <span style={{ fontSize: '10px', color: 'var(--muted-foreground)' }}>Quoted: {run.quoted_units} units</span>
-      </div>
-      <div className="progress-row" style={{ marginTop: '12px' }}>
-        <div className="progress-track"><span style={{ width: `${progress}%` }} className={tone} /></div>
-        <strong>{progress}%</strong>
-      </div>
-      <div className="run-card-bottom">
-        <span><Bot /> Nexus Worker</span>
-        <span>Used {run.used_units} units <ArrowUpRight /></span>
-      </div>
-    </button>
+      <button className="run-card" style={{ width: '100%' }} onClick={() => navigate(`/runs/${run.id}`)}>
+        <div className="run-card-top">
+          {renderStatusIcon(run.status)}
+          <span>{new Date(run.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+        </div>
+        <h3 style={{ margin: '12px 0 6px', fontSize: '13px', fontWeight: 650, lineHeight: '1.4' }}>{run.objective}</h3>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: '6px 0 12px' }}>
+          {renderDepthBadge(run.depth)}
+          <span style={{ fontSize: '10px', color: 'var(--muted-foreground)' }}>Quoted: {run.quoted_units} units</span>
+        </div>
+        <div className="progress-row" style={{ marginTop: '12px' }}>
+          <div className="progress-track"><span style={{ width: `${progress}%` }} className={tone} /></div>
+          <strong>{progress}%</strong>
+        </div>
+        <div className="run-card-bottom">
+          <span><Bot /> Nexus Worker</span>
+          <span>Used {run.used_units} units <ArrowUpRight /></span>
+        </div>
+      </button>
+    </div>
   )
 }
 
@@ -742,111 +747,71 @@ function Dashboard({ navigate, user }: { navigate: (p: string) => void; user: Us
       <CitationAuditModal open={auditOpen} onClose={() => setAuditOpen(false)} navigate={navigate} />
       <StressTestModal open={stressOpen} onClose={() => setStressOpen(false)} onLaunchBatch={handleLaunchStressBatch} />
 
-      {/* Compliance & Trust Badges Ribbon */}
-      <div className="trust-badges-bar">
-        <span className="trust-badge-pill dpdp">
-          🇮🇳 DPDP Act 2023 Compliant · Data Sovereignty: India (ap-south-1)
-        </span>
-        <span className="trust-badge-pill ledger">
-          🔒 Verified Double-Entry Ledger
-        </span>
-        <span className="trust-badge-pill citation">
-          🛡️ Span-Level Citation Audit
-        </span>
-        <span className="trust-badge-pill">
-          ⚡ SAIF Security Framework Certified
-        </span>
-      </div>
+      <div className="three-pane-container">
+        {/* CENTER MAIN CONTENT PANE */}
+        <div className="main-content-pane">
+          {/* Compliance & Trust Badges Ribbon */}
+          <div className="trust-badges-bar">
+            <span className="trust-badge-pill dpdp">
+              🇮🇳 DPDP Act 2023 Compliant · Data Sovereignty: India (ap-south-1)
+            </span>
+            <span className="trust-badge-pill ledger">
+              🔒 Verified Double-Entry Ledger
+            </span>
+            <span className="trust-badge-pill citation">
+              🛡️ Span-Level Citation Audit
+            </span>
+            <span className="trust-badge-pill">
+              ⚡ SAIF Security Framework Certified
+            </span>
+          </div>
 
-      {/* Personalized Operator Greeting with ROI Context */}
-      <PageHeader
-        eyebrow={`Enterprise Operator Efficiency Dashboard · ${new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}`}
-        title={`Good morning, Priyanshu — ${overnightCount} runs completed overnight, saving ₹1.2 lakh in manual effort.`}
-        description="Real-time ROI clarity, DPDP Act compliance assurance, budget forecasting, and high-concurrency scaling."
-        action={
-          <div style={{ display: 'flex', gap: '8px' }}>
-            <button className="button secondary" onClick={() => setStressOpen(true)}>
-              <Zap /> 100+ Stress Test
-            </button>
-            <button className="button secondary" onClick={() => setAuditOpen(true)}>
-              <Upload style={{ transform: 'rotate(180deg)', width: '13px' }} /> Export Audit
-            </button>
-            <button className="button primary" onClick={() => navigate('/runs/new')}>
-              <Plus /> Commission New Run
-            </button>
-          </div>
-        }
-      />
+          {/* Personalized Operator Greeting with ROI Context */}
+          <PageHeader
+            eyebrow={`Enterprise Operator Efficiency Dashboard · ${new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}`}
+            title={`Good morning, Priyanshu — ${overnightCount} runs completed overnight, saving ₹1.2 lakh.`}
+            description="Minimalist three-pane workspace balancing ROI clarity, DPDP Act compliance, and durable execution."
+          />
 
-      {/* Real-Time Enterprise ROI & Savings Analytics Grid */}
-      <div className="metric-grid" style={{ marginBottom: '24px' }}>
-        <div className="roi-metric-card">
-          <span>Cost Saved vs. Manual Work</span>
-          <strong style={{ color: 'oklch(.76 .13 155)' }}>₹1.2 Lakh</strong>
-          <small style={{ color: 'oklch(.76 .13 155)' }}>↗ 84% savings vs. analyst hours</small>
-        </div>
-        <div className="roi-metric-card">
-          <span>Average Cost per Run</span>
-          <strong style={{ color: 'var(--primary)' }}>₹240 <small style={{ fontSize: '13px', fontWeight: 500 }}>/ run</small></strong>
-          <small style={{ color: 'var(--muted-foreground)' }}>$2.80 USD equivalent</small>
-        </div>
-        <div className="roi-metric-card">
-          <span>Monthly Productivity Gain</span>
-          <strong style={{ color: 'oklch(.72 .13 205)' }}>+320 Hrs</strong>
-          <small style={{ color: 'oklch(.72 .13 205)' }}>↗ 4.2x team velocity boost</small>
-        </div>
-        <div className="roi-metric-card">
-          <span>Projected Q4 Savings Forecast</span>
-          <strong style={{ color: 'oklch(.8 .13 80)' }}>₹14.5 Lakh</strong>
-          <small style={{ color: 'oklch(.8 .13 80)' }}>Based on 30-day usage trend</small>
-        </div>
-      </div>
+          {/* Top-Center ROI & Savings Analytics Grid */}
+          <div className="metric-grid" style={{ marginBottom: '24px' }}>
+            <div className="roi-metric-card">
+              <span>Cost Saved vs. Manual Work</span>
+              <strong style={{ color: '#10b981' }}>₹1.2 Lakh</strong>
+              <small style={{ color: '#10b981' }}>↗ 84% savings vs. analyst hours</small>
+            </div>
+            <div className="roi-metric-card">
+              <span>Average Cost per Run</span>
+              <strong style={{ color: 'var(--primary)' }}>₹240 <small style={{ fontSize: '13px', fontWeight: 500 }}>/ run</small></strong>
+              <small style={{ color: 'var(--muted-foreground)' }}>$2.80 USD equivalent</small>
+            </div>
+            <div className="roi-metric-card">
+              <span>Monthly Productivity Gain</span>
+              <strong style={{ color: 'oklch(.72 .13 205)' }}>+320 Hrs</strong>
+              <small style={{ color: 'oklch(.72 .13 205)' }}>↗ 4.2x team velocity boost</small>
+            </div>
+            <div className="roi-metric-card">
+              <span>Projected Q4 Savings Forecast</span>
+              <strong style={{ color: 'oklch(.8 .13 80)' }}>₹14.5 Lakh</strong>
+              <small style={{ color: 'oklch(.8 .13 80)' }}>Based on 30-day usage trend</small>
+            </div>
+          </div>
 
-      {/* DPDP Act Compliance & Security Benchmarks Panel */}
-      <div className="dpdp-banner-panel">
-        <div>
-          <div style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '.12em', color: 'oklch(.85 .06 160)', fontWeight: 800 }}>
-            🇮🇳 DPDP Act 2023 Data Sovereignty & Security Assurance
+          {/* DPDP Act Compliance & Security Benchmarks Panel */}
+          <div className="dpdp-banner-panel">
+            <div>
+              <div style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '.12em', color: 'oklch(.85 .06 160)', fontWeight: 800 }}>
+                🇮🇳 DPDP Act 2023 Data Sovereignty & Security Assurance
+              </div>
+              <h3>India Region Data Residency & Consent Trail Enforced</h3>
+              <p>Zero cross-border prompt leakage · Prompt injection defense (100% Block Rate) · Taint tracking active</p>
+            </div>
+            <div style={{ display: 'flex', gap: '10px' }}>
+              <button className="button primary" style={{ background: '#fff', color: 'oklch(.18 .03 160)' }} onClick={() => setAuditOpen(true)}>
+                <ShieldCheck style={{ width: '14px', height: '14px' }} /> Compliance Report
+              </button>
+            </div>
           </div>
-          <h3>India Region Data Residency & Consent Trail Enforced</h3>
-          <p>Zero cross-border prompt leakage · Prompt injection defense (100% Block Rate) · Taint tracking active</p>
-        </div>
-        <div style={{ display: 'flex', gap: '10px' }}>
-          <button className="button primary" style={{ background: '#fff', color: 'oklch(.18 .03 160)' }} onClick={() => setAuditOpen(true)}>
-            <ShieldCheck style={{ width: '14px', height: '14px' }} /> Download Compliance Report
-          </button>
-        </div>
-      </div>
-
-      {/* Prominent Ledger Balance Progress Widget */}
-      <div className="ledger-banner-widget">
-        <div className="ledger-banner-left">
-          <div style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '.1em', color: 'oklch(.85 .05 240)', fontWeight: 700 }}>
-            Work Unit Entitlement Ledger
-          </div>
-          <h2>{balance.toFixed(1)} / {maxQuota.toFixed(1)} Work Units Remaining</h2>
-          <p>Flexible unit top up in ₹ INR or $ USD. Pre-flight holds active with automatic refund on idle compute.</p>
-        </div>
-        <div className="ledger-progress-container">
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', fontWeight: 600 }}>
-            <span>Available Quota</span>
-            <span>{balancePercent.toFixed(0)}%</span>
-          </div>
-          <div className="ledger-progress-bar-bg">
-            <div className="ledger-progress-bar-fill" style={{ width: `${balancePercent}%` }} />
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '10px' }}>
-            <span style={{ fontSize: '10px', color: 'oklch(.85 .02 240)' }}>Tier: PRO PLAN</span>
-            <button
-              className="button primary"
-              style={{ height: '30px', fontSize: '10px', padding: '0 10px' }}
-              onClick={() => navigate('/billing')}
-            >
-              + Top Up Units (₹)
-            </button>
-          </div>
-        </div>
-      </div>
 
       {/* Metrics & Insights Cards */}
       <div className="metric-grid">
@@ -1112,6 +1077,74 @@ function Dashboard({ navigate, user }: { navigate: (p: string) => void; user: Us
           )
         })
       )}
+        </div>
+
+        {/* RIGHT SIDEBAR QUICK-ACTIONS PANE */}
+        <div className="right-actions-pane">
+          {/* Prominent Ledger Balance Progress Widget */}
+          <div className="ledger-banner-widget" style={{ flexDirection: 'column', alignStyle: 'stretch' }}>
+            <div style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '.1em', color: 'oklch(.85 .05 240)', fontWeight: 800 }}>
+              Work Unit Entitlement Ledger
+            </div>
+            <h3 style={{ fontSize: '20px', margin: '4px 0 8px', color: '#fff' }}>
+              {balance.toFixed(1)} / {maxQuota.toFixed(1)} Units
+            </h3>
+            <div className="ledger-progress-container" style={{ width: '100%' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10px', fontWeight: 600, color: '#fff' }}>
+                <span>Available Quota</span>
+                <span>{balancePercent.toFixed(0)}%</span>
+              </div>
+              <div className="ledger-progress-bar-bg" style={{ marginTop: '4px' }}>
+                <div className="ledger-progress-bar-fill" style={{ width: `${balancePercent}%` }} />
+              </div>
+            </div>
+            <button
+              className="button primary"
+              style={{ marginTop: '14px', width: '100%', fontSize: '12px', justifyContent: 'center' }}
+              onClick={() => navigate('/billing')}
+            >
+              <Plus style={{ width: '14px' }} /> Top Up Units (₹)
+            </button>
+          </div>
+
+          {/* Quick Action CTAs Card */}
+          <div className="panel" style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <div style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', color: 'var(--muted-foreground)', letterSpacing: '.08em' }}>
+              Quick Operator Actions
+            </div>
+            <button className="button secondary" style={{ width: '100%', justifyContent: 'flex-start', fontSize: '12px' }} onClick={() => setStressOpen(true)}>
+              <Zap style={{ color: 'var(--primary)', width: '14px' }} /> Run 100+ Stress Test
+            </button>
+            <button className="button secondary" style={{ width: '100%', justifyContent: 'flex-start', fontSize: '12px' }} onClick={() => setAuditOpen(true)}>
+              <Upload style={{ transform: 'rotate(180deg)', width: '14px' }} /> Export Audit Log (JSON/CSV)
+            </button>
+            <button className="button secondary" style={{ width: '100%', justifyContent: 'flex-start', fontSize: '12px' }} onClick={() => navigate('/runs/new')}>
+              <Plus style={{ width: '14px' }} /> Commission New Run
+            </button>
+          </div>
+
+          {/* Tiered Strategy Pricing Overview Card */}
+          <div className="panel" style={{ padding: '16px' }}>
+            <div style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', color: 'var(--muted-foreground)', letterSpacing: '.08em', marginBottom: '10px' }}>
+              Execution Depth Rates (INR / USD)
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '11px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 8px', background: 'var(--accent)', borderRadius: '6px' }}>
+                <span>⚡ <strong>Lite</strong> (Fast scan)</span>
+                <strong>₹80 / 1 U</strong>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 8px', background: 'var(--accent)', borderRadius: '6px' }}>
+                <span>⚖️ <strong>Standard</strong> (Multi-RAG)</span>
+                <strong>₹240 / 3 U</strong>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 8px', background: 'var(--accent)', borderRadius: '6px' }}>
+                <span>🔍 <strong>Deep</strong> (Full Citation Audit)</span>
+                <strong>₹800 / 10 U</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   )
 }

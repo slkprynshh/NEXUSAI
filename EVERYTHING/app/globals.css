@@ -214,8 +214,77 @@ button:focus-visible, a:focus-visible { outline: 3px solid oklch(.42 .12 255 / 3
 .dpdp-banner-panel h3 { margin: 0; font-size: 16px; font-weight: 700; }
 .dpdp-banner-panel p { margin: 4px 0 0; font-size: 12px; color: oklch(.85 .04 160); }
 
-@media (max-width: 680px) {
-  .dpdp-banner-panel { flex-direction: column; align-items: stretch; }
+/* Three-Pane Minimalist Dashboard Layout */
+.three-pane-container {
+  display: flex;
+  gap: 24px;
+  width: 100%;
+  align-items: flex-start;
 }
+
+.main-content-pane {
+  flex: 1;
+  min-width: 0;
+}
+
+.right-actions-pane {
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  position: sticky;
+  top: 20px;
+}
+
+@media (max-width: 1200px) {
+  .three-pane-container {
+    flex-direction: column;
+  }
+  .right-actions-pane {
+    width: 100%;
+  }
+}
+
+/* Semantic Status Badges & Colors */
+.semantic-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.semantic-status.completed { background: rgba(16, 185, 129, 0.12); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); }
+.semantic-status.retry { background: rgba(239, 68, 68, 0.12); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); }
+.semantic-status.paused { background: rgba(249, 115, 22, 0.12); color: #f97316; border: 1px solid rgba(249, 115, 22, 0.3); }
+.semantic-status.in_progress { background: rgba(234, 179, 8, 0.12); color: #ca8a04; border: 1px solid rgba(234, 179, 8, 0.3); }
+
+/* Run Hover Tooltip */
+.run-item-row {
+  position: relative;
+  transition: background 0.15s ease;
+}
+.run-item-row:hover {
+  background: var(--accent);
+}
+.run-tooltip {
+  display: none;
+  position: absolute;
+  left: 200px;
+  top: -35px;
+  background: #1e293b;
+  color: #fff;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 11px;
+  z-index: 100;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  white-space: nowrap;
+}
+.run-item-row:hover .run-tooltip {
+  display: block;
+}
+
 
 
